@@ -52,6 +52,10 @@ jobs:
           version=$(brew info --json=v2 "$FORMULA" | jq -er '.formulae[0].versions.stable')
           brew uninstall "$FORMULA"
           git -C "$tap_repo" switch --detach "$previous"
+          # Homebrew removes formula trust on uninstall.
+          if brew command trust >/dev/null 2>&1; then
+            brew trust --formula "$FORMULA"
+          fi
           previous_version=$(brew info --json=v2 "$FORMULA" | jq -er '.formulae[0].versions.stable')
           if [[ "$previous_version" = "$version" ]]; then
             echo "The previous formula has the same version; no version upgrade to test."
