@@ -40,3 +40,30 @@ jobs:
             test "$(command -v "$executable")" = "$(brew --prefix)/bin/$executable"
             test "$("$executable" --version)" = "$executable $version"
           done
+      - name: Verify upgrade from the previous formula version
+        run: |
+          tap_repo=$(brew --repo mbarakaja/tap)
+          previous=$(git -C "$tap_repo" log -2 --format=%H -- Formula/m16t.rb | tail -n +2)
+          if [[ -z "$previous" ]]; then
+            echo "No previous formula to upgrade from."
+            exit 0
+          fi
+
+          version=$(brew info --json=v2 "$FORMULA" | jq -er '.formulae[0].versions.stable')
+          brew uninstall "$FORMULA"
+          git -C "$tap_repo" switch --detach "$previous"
+          previous_version=$(brew info --json=v2 "$FORMULA" | jq -er '.formulae[0].versions.stable')
+          if [[ "$previous_version" = "$version" ]]; then
+            echo "The previous formula has the same version; no version upgrade to test."
+            git -C "$tap_repo" switch --detach "$GITHUB_SHA"
+            exit 0
+          fi
+          brew install "$FORMULA"
+          test "$(m16t --version)" = "m16t $previous_version"
+          test "$(m16t-lsp --version)" = "m16t-lsp $previous_version"
+
+          git -C "$tap_repo" switch --detach "$GITHUB_SHA"
+          brew upgrade "$FORMULA"
+          brew test "$FORMULA"
+          test "$(m16t --version)" = "m16t $version"
+          test "$(m16t-lsp --version)" = "m16t-lsp $version"

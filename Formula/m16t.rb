@@ -4,13 +4,13 @@ class M16t < Formula
   license "MIT"
 
   on_arm do
-    url "https://github.com/mbarakaja/m16t/releases/download/v0.0.1/m16t-0.0.1-macos-arm64.tar.gz"
-    sha256 "4835230b226641147f871645a9914d10db1e13372531ee8c60a6c1f25bca4cc8"
+    url "https://github.com/mbarakaja/m16t/releases/download/v0.0.2/m16t-0.0.2-macos-arm64.tar.gz"
+    sha256 "cf589bbfff04fb31dbbea39f2871dbadb872e30f42d00312fa13979bbacbf934"
   end
 
   on_intel do
-    url "https://github.com/mbarakaja/m16t/releases/download/v0.0.1/m16t-0.0.1-macos-x86_64.tar.gz"
-    sha256 "05a9d10374f50567750c358058d693b43c4bef3f1096c6e65bbb8fdca3f9665c"
+    url "https://github.com/mbarakaja/m16t/releases/download/v0.0.2/m16t-0.0.2-macos-x86_64.tar.gz"
+    sha256 "06d0ee7b6d3565eb99442b2ddb0f86fe26b54c963e9596bfb10ffe93e0580790"
   end
 
   depends_on :macos
