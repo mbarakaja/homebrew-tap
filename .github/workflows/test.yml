@@ -1,0 +1,42 @@
+name: Test Homebrew install
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    name: Install on ${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: macos-15, arch: arm64 }
+          - { runner: macos-15-intel, arch: x86_64 }
+    runs-on: ${{ matrix.runner }}
+    env:
+      FORMULA: mbarakaja/tap/m16t
+      EXPECTED_ARCH: ${{ matrix.arch }}
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+    steps:
+      - name: Install the published formula
+        run: |
+          test "$(uname -m)" = "$EXPECTED_ARCH"
+          brew tap mbarakaja/tap
+          test "$(git -C "$(brew --repo mbarakaja/tap)" rev-parse HEAD)" = "$GITHUB_SHA"
+          if brew command trust >/dev/null 2>&1; then
+            brew trust --formula "$FORMULA"
+          fi
+          brew install "$FORMULA"
+      - name: Test both installed commands
+        run: |
+          brew test "$FORMULA"
+          version=$(brew info --json=v2 "$FORMULA" | jq -er '.formulae[0].versions.stable')
+          for executable in m16t m16t-lsp; do
+            test "$(command -v "$executable")" = "$(brew --prefix)/bin/$executable"
+            test "$("$executable" --version)" = "$executable $version"
+          done
